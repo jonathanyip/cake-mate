@@ -26,14 +26,14 @@ Both interfaces share the same domain service layer — business logic is never 
                     │  (shared logic)     │
                     └──────────┬──────────┘
                                │
-                        ┌──────┴───────┐
-                        │  PostgreSQL  │
-                        └──────┬───────┘
-                               │
-                        ┌──────┴───────┐
-                        │  Dashboard   │
-                        │  (Next.js)   │◄──── FastAPI (read + write API)
-                        └──────────────┘
+┌──────────┐           ┌──────┴───────┐
+│  Nginx   │──────────►│  PostgreSQL  │
+│  (SSL)   │           └──────┬───────┘
+└────┬─────┘                  │
+     │                 ┌──────┴───────┐
+     └────────────────►│  Dashboard   │
+                       │  (Next.js)   │◄──── FastAPI (read + write API)
+                       └──────────────┘
 ```
 
 ## Tech Stack
@@ -43,11 +43,13 @@ Both interfaces share the same domain service layer — business logic is never 
 | Frontend         | Next.js + TypeScript              |
 | Read/Write API   | FastAPI (Python)                  |
 | MCP Server       | FastMCP (Python)                  |
-| Database         | PostgreSQL                        |
+| Database         | PostgreSQL 16                     |
 | ORM              | SQLAlchemy / SQLModel             |
 | Validation       | Pydantic                          |
 | Auth             | OAuth 2.0 (Google) — NextAuth.js (dashboard), ChatGPT OAuth (MCP) |
 | Migrations       | Alembic                           |
+| Deployment       | Docker Compose + Nginx + Certbot (SSL) |
+| Dev Environment  | Hot reload (uvicorn --reload, next dev) |
 
 **Why PostgreSQL over NoSQL?**
 - Wedding data is highly relational (guests → tables, vendors → budget categories, RSVPs → guests)
@@ -64,5 +66,6 @@ Both interfaces share the same domain service layer — business logic is never 
 | [UX Design](./ux-design.md) | User experience principles, two-mode interaction, dashboard design |
 | [Database Schema](./schema.md) | Entities, relationships, and high-level schema |
 | [Open Questions](./open-questions.md) | Unresolved design decisions |
+| [Deployment & Dev Setup](./deployment.md) | Docker Compose, Nginx/SSL, local dev, project structure |
 | [UX Review](./review-ux.md) | Independent UX review from a wedding planner's perspective |
 | [Technical Review](./review-technical.md) | Independent architecture review from a senior engineer |

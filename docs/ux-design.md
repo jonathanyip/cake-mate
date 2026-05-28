@@ -341,6 +341,18 @@ These pages are simpler list/table views:
 - **Navigation:** Sidebar with module list (only activated modules shown). "Explore more" section for inactive modules. Wedding selector dropdown at top if user has multiple weddings.
 - **"Chat about this" links:** Action items and complex data sections include a deeplink/button to open ChatGPT with context.
 
+### Wedding Selector
+
+Users can manage multiple weddings. The dashboard header includes a **wedding selector** that is always visible:
+
+- **Dropdown** in the top nav bar showing the current wedding name and date
+- **Switch wedding:** Click to see all weddings the user has access to, grouped by role (owner/partner vs planner vs viewer)
+- **Create wedding:** A "New Wedding" option at the bottom of the dropdown opens the onboarding wizard (3 questions: names, date, budget)
+- **Empty state:** If the user has no weddings (first login), skip the dashboard and go straight to the onboarding wizard
+- **Single wedding:** If the user has exactly one wedding, the selector is still visible (shows the wedding name) but doesn't need interaction
+
+> **Note:** For MVP, only one person can edit a wedding at a time. Multi-editor collaboration (real-time conflict resolution, presence indicators) is deferred to V2.
+
 ### FastAPI Endpoints
 
 #### Read Endpoints (GET)

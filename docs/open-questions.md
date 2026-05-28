@@ -16,5 +16,5 @@
 
 - [ ] **Notifications** — Email/SMS reminders for upcoming tasks and payment due dates? *Recommendation: V2 feature. Use Celery beat + SendGrid/Twilio.*
 - [ ] **Photo storage** — Where do mood board and gallery photos live? *Recommendation: Cloudinary for MVP (free tier, CDN, image transforms). S3 if self-hosting. V2 module — not needed for MVP.*
-- [ ] **Deployment** — Self-hosted? Cloud? *Recommendation: Vercel (Next.js) + Railway or Fly.io (Python services + Postgres).*
+- [x] **Deployment** — Docker Compose with Nginx reverse proxy + Certbot auto-renewing SSL. Local dev via `docker-compose.dev.yml` or native processes with hot reload. All secrets in `.env`. See deployment.md.
 - [ ] **Guest list CSV export** — Format? What columns? *Recommendation: Match vendor-expected formats (caterer needs name + meal + dietary, venue needs headcount).*
