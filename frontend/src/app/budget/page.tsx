@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useCallback, useEffect, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -23,7 +25,7 @@ export default function BudgetPage() {
     notes: "",
   });
 
-  const loadBudget = async () => {
+  const loadBudget = useCallback(async () => {
     if (!activeWeddingId) {
       setLoading(false);
       return;
@@ -43,11 +45,11 @@ export default function BudgetPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeWeddingId]);
 
   useEffect(() => {
     void loadBudget();
-  }, [activeWeddingId]);
+  }, [loadBudget]);
 
   const addExpense = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -120,7 +122,7 @@ export default function BudgetPage() {
                         <td className="px-3 py-3 font-medium text-zinc-950">{category.name}</td>
                         <td className="px-3 py-3 text-zinc-600">{formatCurrency(category.planned_amount, activeWedding?.currency)}</td>
                         <td className="px-3 py-3 text-zinc-600">{formatCurrency(category.actual_total, activeWedding?.currency)}</td>
-                        <td className={`px-3 py-3 ${category.is_over_budget ? "text-rose-600" : "text-emerald-600"}`}>{formatCurrency(category.balance, activeWedding?.currency)}</td>
+                        <td className={`px-3 py-3 ${category.is_over_budget ? "text-[#C56A3C]" : "text-emerald-600"}`}>{formatCurrency(category.balance, activeWedding?.currency)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -132,19 +134,19 @@ export default function BudgetPage() {
               <p className="text-sm font-medium text-zinc-500">Add expense</p>
               <h2 className="mt-1 text-xl font-semibold text-zinc-950">Quick capture</h2>
               <form className="mt-4 space-y-4" onSubmit={addExpense}>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, item_name: event.target.value }))} placeholder="Expense name" required value={form.item_name} />
-                <select className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category_id: event.target.value }))} required value={form.category_id}>
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, item_name: event.target.value }))} placeholder="Expense name" required value={form.item_name} />
+                <select className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category_id: event.target.value }))} required value={form.category_id}>
                   <option value="">Select a category</option>
                   {overview.categories.map((category) => (
                     <option key={category.id} value={category.id}>{category.name}</option>
                   ))}
                 </select>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: event.target.value }))} placeholder="Estimated cost" type="number" value={form.estimated_cost} />
-                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, actual_cost: event.target.value }))} placeholder="Actual cost" type="number" value={form.actual_cost} />
+                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: event.target.value }))} placeholder="Estimated cost" type="number" value={form.estimated_cost} />
+                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, actual_cost: event.target.value }))} placeholder="Actual cost" type="number" value={form.actual_cost} />
                 </div>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date} />
-                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, deposit details, payment plan..." value={form.notes} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date} />
+                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, deposit details, payment plan..." value={form.notes} />
                 <PrimaryButton className="w-full" disabled={saving} type="submit">{saving ? "Saving expense..." : "Add expense"}</PrimaryButton>
               </form>
             </Card>

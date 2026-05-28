@@ -84,7 +84,7 @@ async function parseResponse(response: Response) {
     return response.json();
   }
   const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  return text || null;
 }
 
 async function request<T>(paths: string[], init: RequestInit = {}): Promise<T> {
@@ -97,7 +97,7 @@ async function request<T>(paths: string[], init: RequestInit = {}): Promise<T> {
         ...init,
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `****** } : {}),
+          ...(token ? { Authorization: "Bearer " + token } : {}),
           ...(init.headers ?? {}),
         },
       });

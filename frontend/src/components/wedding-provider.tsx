@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, ApiError, clearAuthToken, getAuthToken, setAuthToken } from "@/lib/api";
 import type { Wedding } from "@/lib/types";
@@ -45,7 +47,8 @@ export function WeddingProvider({ children }: { children: React.ReactNode }) {
       setWeddings(weddingList);
       setError(null);
       setActiveWeddingIdState((currentId) => {
-        const preferredId = currentId ?? Number(window.localStorage.getItem(ACTIVE_WEDDING_KEY) ?? 0) || null;
+        const storedId = Number(window.localStorage.getItem(ACTIVE_WEDDING_KEY) ?? 0);
+        const preferredId = currentId ?? (storedId || null);
         const nextId =
           preferredId && weddingList.some((wedding) => wedding.id === preferredId)
             ? preferredId

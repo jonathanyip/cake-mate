@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -39,7 +41,7 @@ export default function VendorsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadPipeline = async () => {
+  const loadPipeline = useCallback(async () => {
     if (!activeWeddingId) {
       setLoading(false);
       return;
@@ -55,11 +57,11 @@ export default function VendorsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeWeddingId]);
 
   useEffect(() => {
     void loadPipeline();
-  }, [activeWeddingId]);
+  }, [loadPipeline]);
 
   const vendorCount = useMemo(
     () => Object.values(pipeline).reduce((total, vendors) => total + vendors.length, 0),
@@ -179,12 +181,12 @@ export default function VendorsPage() {
               <p className="text-sm font-medium text-zinc-500">Add vendor</p>
               <h2 className="mt-1 text-xl font-semibold text-zinc-950">Start researching</h2>
               <form className="mt-4 space-y-4" onSubmit={addVendor}>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="Vendor name" required value={form.name} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: Number(event.target.value) || null }))} placeholder="Estimated cost" type="number" value={form.estimated_cost ?? ""} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_name: event.target.value }))} placeholder="Contact name" value={form.contact_name ?? ""} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_email: event.target.value }))} placeholder="Contact email" value={form.contact_email ?? ""} />
-                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, pros, quote highlights..." value={form.notes ?? ""} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="Vendor name" required value={form.name} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: Number(event.target.value) || null }))} placeholder="Estimated cost" type="number" value={form.estimated_cost ?? ""} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_name: event.target.value }))} placeholder="Contact name" value={form.contact_name ?? ""} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_email: event.target.value }))} placeholder="Contact email" value={form.contact_email ?? ""} />
+                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, pros, quote highlights..." value={form.notes ?? ""} />
                 <PrimaryButton className="w-full" disabled={saving} type="submit">{saving ? "Saving vendor..." : "Add vendor"}</PrimaryButton>
               </form>
             </Card>

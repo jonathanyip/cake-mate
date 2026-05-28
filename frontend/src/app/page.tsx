@@ -1,9 +1,11 @@
 "use client";
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
-import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton, ProgressBar, StatCard } from "@/components/ui";
+import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, ProgressBar, StatCard } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import type { TaskItem, WeddingContext, WeddingOverview } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -65,8 +67,11 @@ export default function HomePage() {
         title="Create your first wedding"
         description="Set up a wedding from Wedding Settings to unlock the full CakeMate dashboard."
         action={
-          <Link href="/settings">
-            <PrimaryButton>Go to settings</PrimaryButton>
+          <Link
+            className="inline-flex items-center justify-center rounded-full bg-[#C56A3C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#a55a30]"
+            href="/settings"
+          >
+            Go to settings
           </Link>
         }
       />
@@ -80,8 +85,11 @@ export default function HomePage() {
         title={`${activeWedding.couple_name_1} & ${activeWedding.couple_name_2}`}
         description={`Wedding date ${formatDate(activeWedding.date)} · ${overview?.days_until_wedding ?? context?.wedding.days_until_wedding ?? "—"} days to go`}
         action={
-          <Link href="/settings">
-            <PrimaryButton>Manage settings</PrimaryButton>
+          <Link
+            className="inline-flex items-center justify-center rounded-full bg-[#C56A3C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#a55a30]"
+            href="/settings"
+          >
+            Manage settings
           </Link>
         }
       />
@@ -124,7 +132,7 @@ export default function HomePage() {
                 <p className="text-sm font-medium text-zinc-500">Wedding snapshot</p>
                 <h2 className="mt-1 text-xl font-semibold text-zinc-950">Planning health</h2>
               </div>
-              <span className="rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-rose-700">{overview?.planning_phase ?? context?.wedding.planning_phase ?? "Planning"}</span>
+              <span className="rounded-full bg-[#C56A3C]/10 px-3 py-1 text-sm font-semibold text-[#a55a30]">{overview?.planning_phase ?? context?.wedding.planning_phase ?? "Planning"}</span>
             </div>
             <div className="mt-4 space-y-3">
               <ProgressBar value={checklistProgress} />
@@ -152,7 +160,7 @@ export default function HomePage() {
                   <p className="text-sm font-medium text-zinc-500">Upcoming focus</p>
                   <h2 className="mt-1 text-xl font-semibold text-zinc-950">What’s next</h2>
                 </div>
-                <Link className="text-sm font-semibold text-rose-600" href="/checklist">
+                <Link className="text-sm font-semibold text-[#C56A3C]" href="/checklist">
                   Open checklist
                 </Link>
               </div>

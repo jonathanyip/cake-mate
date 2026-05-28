@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Badge, Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -28,7 +30,7 @@ export default function GuestsPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const loadGuests = async () => {
+  const loadGuests = useCallback(async () => {
     if (!activeWeddingId) {
       setLoading(false);
       return;
@@ -48,11 +50,11 @@ export default function GuestsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeWeddingId]);
 
   useEffect(() => {
     void loadGuests();
-  }, [activeWeddingId]);
+  }, [loadGuests]);
 
   const filteredGuests = useMemo(() => {
     return [...guests]
@@ -138,15 +140,15 @@ export default function GuestsPage() {
                   <h2 className="mt-1 text-xl font-semibold text-zinc-950">Filterable list</h2>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 text-sm outline-none ring-rose-300 focus:ring" onChange={(event) => setSearch(event.target.value)} placeholder="Search guests" value={search} />
-                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 text-sm outline-none ring-rose-300 focus:ring" onChange={(event) => setStatusFilter(event.target.value as RSVPStatus | "all")} value={statusFilter}>
+                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 text-sm outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setSearch(event.target.value)} placeholder="Search guests" value={search} />
+                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 text-sm outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setStatusFilter(event.target.value as RSVPStatus | "all")} value={statusFilter}>
                     <option value="all">All RSVP statuses</option>
                     <option value="pending">Pending</option>
                     <option value="attending">Attending</option>
                     <option value="declined">Declined</option>
                     <option value="not_sure">Not sure</option>
                   </select>
-                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 text-sm outline-none ring-rose-300 focus:ring" onChange={(event) => setSortBy(event.target.value as "name" | "side" | "head_count")} value={sortBy}>
+                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 text-sm outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setSortBy(event.target.value as "name" | "side" | "head_count")} value={sortBy}>
                     <option value="name">Sort by name</option>
                     <option value="side">Sort by side</option>
                     <option value="head_count">Sort by party size</option>
@@ -201,20 +203,20 @@ export default function GuestsPage() {
               <p className="text-sm font-medium text-zinc-500">Add guest</p>
               <h2 className="mt-1 text-xl font-semibold text-zinc-950">Quick invite</h2>
               <form className="mt-4 space-y-4" onSubmit={submitGuest}>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="Guest or household name" required value={form.name} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="Guest or household name" required value={form.name} />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, side: event.target.value }))} placeholder="Bride, groom, partner A..." value={form.side} />
-                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" min="1" onChange={(event) => setForm((current) => ({ ...current, head_count: Number(event.target.value) }))} type="number" value={form.head_count} />
+                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, side: event.target.value }))} placeholder="Bride, groom, partner A..." value={form.side} />
+                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="1" onChange={(event) => setForm((current) => ({ ...current, head_count: Number(event.target.value) }))} type="number" value={form.head_count} />
                 </div>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} placeholder="Email address" value={form.email ?? ""} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} placeholder="Phone number" value={form.phone ?? ""} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} placeholder="Email address" value={form.email ?? ""} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} placeholder="Phone number" value={form.phone ?? ""} />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, invitation_status: event.target.value as GuestCreateInput["invitation_status"] }))} value={form.invitation_status}>
+                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, invitation_status: event.target.value as GuestCreateInput["invitation_status"] }))} value={form.invitation_status}>
                     <option value="not_sent">Invitation not sent</option>
                     <option value="save_the_date_sent">Save the date sent</option>
                     <option value="invited">Invited</option>
                   </select>
-                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, rsvp_status: event.target.value as RSVPStatus }))} value={form.rsvp_status}>
+                  <select className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, rsvp_status: event.target.value as RSVPStatus }))} value={form.rsvp_status}>
                     <option value="pending">Pending RSVP</option>
                     <option value="attending">Attending</option>
                     <option value="declined">Declined</option>

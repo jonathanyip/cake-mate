@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import { useEffect, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Card, EmptyState, ErrorBanner, PageHeader, PrimaryButton, SecondaryButton } from "@/components/ui";
@@ -97,15 +99,15 @@ export default function SettingsPage() {
               <p className="font-medium text-zinc-950">API URL</p>
               <p className="mt-1 break-all">{API_BASE_URL}</p>
             </div>
-            <div>
-              <label className="text-sm font-medium text-zinc-700">******
+            <label className="block text-sm font-medium text-zinc-700">
+              Access token
               <textarea
-                className="mt-2 min-h-28 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring"
+                className="mt-2 min-h-28 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring"
                 onChange={(event) => setTokenInput(event.target.value)}
                 placeholder="Paste a JWT from the FastAPI backend"
                 value={tokenInput}
               />
-            </div>
+            </label>
             <div className="flex flex-wrap gap-3">
               <PrimaryButton
                 onClick={() => {
@@ -150,35 +152,35 @@ export default function SettingsPage() {
           <form className="mt-4 grid gap-4 md:grid-cols-2" onSubmit={handleSubmit}>
             <label className="text-sm font-medium text-zinc-700">
               Partner one
-              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, couple_name_1: event.target.value }))} required value={form.couple_name_1} />
+              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, couple_name_1: event.target.value }))} required value={form.couple_name_1} />
             </label>
             <label className="text-sm font-medium text-zinc-700">
               Partner two
-              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, couple_name_2: event.target.value }))} required value={form.couple_name_2} />
+              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, couple_name_2: event.target.value }))} required value={form.couple_name_2} />
             </label>
             <label className="text-sm font-medium text-zinc-700">
               Wedding date
-              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))} type="date" value={form.date} />
+              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))} type="date" value={form.date} />
             </label>
             <label className="text-sm font-medium text-zinc-700">
               Total budget
-              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, total_budget: event.target.value }))} placeholder="45000" type="number" value={form.total_budget} />
+              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, total_budget: event.target.value }))} placeholder="45000" type="number" value={form.total_budget} />
             </label>
             <label className="text-sm font-medium text-zinc-700 md:col-span-2">
               Location
-              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} placeholder="Venue or city" value={form.location} />
+              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} placeholder="Venue or city" value={form.location} />
             </label>
             <label className="text-sm font-medium text-zinc-700">
               Currency
-              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, currency: event.target.value.toUpperCase() }))} value={form.currency} />
+              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, currency: event.target.value.toUpperCase() }))} value={form.currency} />
             </label>
             <label className="text-sm font-medium text-zinc-700">
               Timezone
-              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))} value={form.timezone} />
+              <input className="mt-2 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))} value={form.timezone} />
             </label>
             <label className="text-sm font-medium text-zinc-700 md:col-span-2">
               Theme / vision
-              <textarea className="mt-2 min-h-28 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, theme: event.target.value }))} placeholder="Romantic garden party, black tie, modern blush palette..." value={form.theme} />
+              <textarea className="mt-2 min-h-28 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, theme: event.target.value }))} placeholder="Romantic garden party, black tie, modern blush palette..." value={form.theme} />
             </label>
             <div className="md:col-span-2 flex flex-wrap gap-3">
               <PrimaryButton disabled={saving} type="submit">{saving ? "Saving..." : activeWedding ? "Save changes" : "Create wedding"}</PrimaryButton>

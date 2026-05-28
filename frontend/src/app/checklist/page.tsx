@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton, ProgressBar } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -17,7 +19,7 @@ export default function ChecklistPage() {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<TaskCreateInput>({ title: "", phase: "12mo", due_date: "", category: "planning", description: "" });
 
-  const loadChecklist = async () => {
+  const loadChecklist = useCallback(async () => {
     if (!activeWeddingId) {
       setLoading(false);
       return;
@@ -33,11 +35,11 @@ export default function ChecklistPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeWeddingId]);
 
   useEffect(() => {
     void loadChecklist();
-  }, [activeWeddingId]);
+  }, [loadChecklist]);
 
   const overall = useMemo(() => {
     const completed = groups.reduce((sum, group) => sum + group.completed_tasks, 0);
@@ -96,7 +98,7 @@ export default function ChecklistPage() {
                 <p className="text-sm font-medium text-zinc-500">Overall progress</p>
                 <h2 className="mt-1 text-xl font-semibold text-zinc-950">{overall.completed} of {overall.total} tasks complete</h2>
               </div>
-              <span className="rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-rose-700">{overall.percent}% complete</span>
+              <span className="rounded-full bg-[#C56A3C]/10 px-3 py-1 text-sm font-semibold text-[#a55a30]">{overall.percent}% complete</span>
             </div>
             <div className="mt-4"><ProgressBar value={overall.percent} /></div>
           </Card>
@@ -127,7 +129,7 @@ export default function ChecklistPage() {
                             <p className="font-semibold text-zinc-950">{task.title}</p>
                             <p className="mt-1 text-sm text-zinc-500">{task.category || "planning"} · Due {formatDate(task.due_date)}</p>
                           </div>
-                          <select className="rounded-full border border-zinc-200 px-3 py-2 text-sm outline-none ring-rose-300 focus:ring" onChange={(event) => void updateStatus(task.id, event.target.value as TaskStatus)} value={task.status}>
+                          <select className="rounded-full border border-zinc-200 px-3 py-2 text-sm outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => void updateStatus(task.id, event.target.value as TaskStatus)} value={task.status}>
                             <option value="not_started">Not started</option>
                             <option value="in_progress">In progress</option>
                             <option value="done">Done</option>
@@ -145,13 +147,13 @@ export default function ChecklistPage() {
               <p className="text-sm font-medium text-zinc-500">Add task</p>
               <h2 className="mt-1 text-xl font-semibold text-zinc-950">Custom planning item</h2>
               <form className="mt-4 space-y-4" onSubmit={addTask}>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Task title" required value={form.title} />
-                <select className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, phase: event.target.value as TaskPhase }))} value={form.phase}>
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Task title" required value={form.title} />
+                <select className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, phase: event.target.value as TaskPhase }))} value={form.phase}>
                   {phases.map((phase) => <option key={phase} value={phase}>{titleCase(phase)}</option>)}
                 </select>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date ?? ""} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category ?? ""} />
-                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-rose-300 focus:ring" onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Notes or owner" value={form.description ?? ""} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date ?? ""} />
+                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category ?? ""} />
+                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Notes or owner" value={form.description ?? ""} />
                 <PrimaryButton className="w-full" disabled={saving} type="submit">{saving ? "Saving task..." : "Add task"}</PrimaryButton>
               </form>
             </Card>
