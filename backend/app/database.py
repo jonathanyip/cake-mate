@@ -11,30 +11,58 @@ class Base(DeclarativeBase):
     pass
 
 
+_engine = None
+_session_factory = None
+
+
 def get_engine(url: str | None = None):
     """Create async engine."""
+    global _engine
     database_url = url or get_settings().database_url
     connect_args = {}
     if database_url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
-    return create_async_engine(database_url, echo=False, connect_args=connect_args)
+    engine = create_async_engine(database_url, echo=False, connect_args=connect_args)
+    if url is None:
+        _engine = engine
+    return engine
 
 
 def get_session_factory(engine=None):
     """Create async session factory."""
+    global _session_factory
     if engine is None:
         engine = get_engine()
-    return async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    if _session_factory is None:
+        _session_factory = factory
+    return factory
 
 
-# Default engine and session factory
-engine = get_engine()
-async_session_factory = get_session_factory(engine)
+@property
+def engine():
+    """Lazy engine getter."""
+    global _engine
+    if _engine is None:
+        _engine = get_engine()
+    return _engine
+
+
+@property
+def async_session_factory():
+    """Lazy session factory getter."""
+    global _session_factory
+    if _session_factory is None:
+        _session_factory = get_session_factory()
+    return _session_factory
 
 
 async def get_db() -> AsyncSession:
     """Dependency for FastAPI to get a database session."""
-    async with async_session_factory() as session:
+    global _session_factory
+    if _session_factory is None:
+        _session_factory = get_session_factory()
+    async with _session_factory() as session:
         try:
             yield session
         finally:

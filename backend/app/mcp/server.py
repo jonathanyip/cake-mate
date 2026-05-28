@@ -10,7 +10,7 @@ from fastmcp import FastMCP
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import async_session_factory
+from app.database import get_session_factory
 from app.mcp.resources import register_resources
 from app.models.models import InvitationStatus, PipelineStatus, Vendor
 from app.services import budget_service, guest_service, seating_service, task_service, vendor_service, wedding_service
@@ -61,7 +61,7 @@ def _parse_date(value: Optional[str], field_name: str) -> Optional[date]:
 async def _run_with_session(
     operation: Callable[[AsyncSession], Awaitable[Any]],
 ) -> dict[str, Any] | list[Any]:
-    async with async_session_factory() as db:
+    async with get_session_factory()() as db:
         try:
             result = await operation(db)
             return _json_safe(result)
@@ -358,7 +358,7 @@ async def create_wedding(
     user_id: int,
     couple_name_1: str,
     couple_name_2: str,
-    wedding_date: Optional[str] = None,
+    date: Optional[str] = None,
     total_budget: Optional[float] = None,
     fields: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
@@ -370,7 +370,7 @@ async def create_wedding(
             user_id,
             couple_name_1,
             couple_name_2,
-            wedding_date,
+            date,
             total_budget,
             **(fields or {}),
         )
@@ -645,7 +645,7 @@ async def record_payment(
     user_id: int,
     expense_id: int,
     amount: float,
-    payment_date: str,
+    date: str,
     method: Optional[str] = None,
     notes: Optional[str] = None,
 ) -> dict[str, Any]:
@@ -659,7 +659,7 @@ async def record_payment(
             user_id,
             expense_id,
             amount,
-            _parse_date(payment_date, "payment_date"),
+            _parse_date(date, "date"),
             method,
             notes,
         )

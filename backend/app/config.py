@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     # Database
-    database_url: str = "******localhost:5432/cakemate_dev"
+    database_url: str = "sqlite+aiosqlite:///./cakemate_dev.db"
 
     # For testing with SQLite
     test_database_url: str = "sqlite+aiosqlite:///./test.db"
