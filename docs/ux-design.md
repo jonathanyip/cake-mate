@@ -332,13 +332,16 @@ These pages are simpler list/table views:
 
 ### Implementation Notes
 
-- **Charting library:** [Recharts](https://recharts.org/) for budget donut/bar charts, progress rings, and gauge visualizations. React-native, composable, responsive.
-- **Kanban board:** [dnd-kit](https://dndkit.com/) (lightweight drag-and-drop for React) for vendor pipeline. Each column = pipeline stage, each card = vendor. Drag calls write endpoint.
+- **Design system:** [Terracotta](https://www.typeui.sh/design-skills/terracotta) — warm cream surfaces (`#F3E9D8`), ink-brown serif headlines (DM Serif Display), single terracotta accent (`#C56A3C`). See `docs/terracotta-design.md` for tokens and `docs/terracotta-skill.md` for AI coding instructions. All UI components must follow Terracotta guidelines.
+- **Tailwind CSS configuration:** Map Terracotta tokens to Tailwind custom theme — `colors.primary` = `#C56A3C`, `colors.secondary` = `#F3E9D8`, `colors.surface` = `#FFFFFF`, `colors.ink` = `#111827`, `colors.ink-brown` = `#3A241C`, `colors.ink-muted` = `#6F5A4E`. Use `fontFamily.serif` = `DM Serif Display`, `fontFamily.mono` = `JetBrains Mono`.
+- **Visual identity:** The dashboard should feel like a beautifully designed editorial magazine — warm, calm, readable. Not a dense enterprise dashboard. Cream canvas, white cards, subtle editorial dividers (thin rules, not heavy borders), minimal shadows. Terracotta accent used sparingly for actions, links, and selected states.
+- **Charting library:** [Recharts](https://recharts.org/) for budget donut/bar charts, progress rings, and gauge visualizations. Chart colors should use Terracotta tokens (primary for highlights, ink-muted for secondary data, semantic colors for status).
+- **Kanban board:** [dnd-kit](https://dndkit.com/) (lightweight drag-and-drop for React) for vendor pipeline. Each column = pipeline stage, each card = vendor. Cards use white surface with subtle rule borders, not heavy shadows. Drag calls write endpoint.
 - **Seating chart:** dnd-kit for drag-and-drop table layout. Tables as drop zones, guest cards as draggables. CSS Grid or canvas for freeform positioning.
-- **Inline editing:** Use a lightweight inline-edit component pattern — click a cell to switch from display to input mode, save on blur/Enter, cancel on Escape. Optimistic updates with rollback on error.
+- **Inline editing:** Use a lightweight inline-edit component pattern — click a cell to switch from display to input mode, save on blur/Enter, cancel on Escape. Optimistic updates with rollback on error. Input fields follow Terracotta form rules (18px text, 44px min height, terracotta focus ring).
 - **Data fetching:** Next.js Server Components for initial page load. Client-side SWR or React Query for polling/refresh after updates (poll every 30s or on window focus). Mutations via SWR's `mutate()` for optimistic UI.
 - **Responsive design:** Tailwind CSS, mobile-first. Overview works on phone (cards stack vertically). Complex views (seating, kanban) are desktop-optimized with mobile list fallback. On mobile, inline editing uses bottom-sheet modals instead of inline inputs.
-- **Navigation:** Sidebar with module list (only activated modules shown). "Explore more" section for inactive modules. Wedding selector dropdown at top if user has multiple weddings.
+- **Navigation:** Sidebar with module list (only activated modules shown). "Explore more" section for inactive modules. Wedding selector dropdown at top if user has multiple weddings. Navigation uses ink-brown text, terracotta for active state.
 - **"Chat about this" links:** Action items and complex data sections include a deeplink/button to open ChatGPT with context.
 
 ### Wedding Selector

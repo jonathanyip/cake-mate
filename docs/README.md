@@ -41,6 +41,7 @@ Both interfaces share the same domain service layer — business logic is never 
 | Layer            | Technology                        |
 | ---------------- | --------------------------------- |
 | Frontend         | Next.js + TypeScript              |
+| Design System    | Terracotta (typeui.sh) — warm cream, serif headlines, terracotta accent |
 | Read/Write API   | FastAPI (Python)                  |
 | MCP Server       | FastMCP (Python)                  |
 | Database         | PostgreSQL 16                     |
@@ -67,5 +68,7 @@ Both interfaces share the same domain service layer — business logic is never 
 | [Database Schema](./schema.md) | Entities, relationships, and high-level schema |
 | [Open Questions](./open-questions.md) | Unresolved design decisions |
 | [Deployment & Dev Setup](./deployment.md) | Docker Compose, Nginx/SSL, local dev, project structure |
+| [Terracotta Design System](./terracotta-design.md) | Design tokens: colors, typography, spacing, component rules |
+| [Terracotta Skill File](./terracotta-skill.md) | AI coding assistant instructions for generating Terracotta-compliant UI |
 | [UX Review](./review-ux.md) | Independent UX review from a wedding planner's perspective |
 | [Technical Review](./review-technical.md) | Independent architecture review from a senior engineer |
