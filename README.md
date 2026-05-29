@@ -85,16 +85,16 @@ Services start at:
 - **API + MCP**: http://localhost:8000
 - **Postgres**: localhost:5432
 
-### Option B: Native processes
+### Option B: Native processes (uv)
 
 ```bash
 # 1. Start just the database
 docker compose -f deploy/docker-compose.dev.yml up -d db
 
-# 2. Backend
+# 2. Backend (uses uv — https://docs.astral.sh/uv/)
 cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+uv sync --extra dev
+uv run uvicorn app.main:app --reload --port 8000
 
 # 3. Frontend (separate terminal)
 cd frontend
@@ -149,7 +149,7 @@ Nginx routes `/` → Dashboard, `/api/` → FastAPI, `/mcp/` → MCP server (wit
 
 ```bash
 cd backend
-DATABASE_URL=sqlite+aiosqlite:///:memory: python -m pytest tests/ -v
+DATABASE_URL=sqlite+aiosqlite:///:memory: uv run pytest tests/ -v
 ```
 
 ## Documentation
