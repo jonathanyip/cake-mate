@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
-import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, ProgressBar, StatCard } from "@/components/ui";
+import { Card, ErrorBanner, LoadingCard, PageHeader, ProgressBar, StatCard } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { RequireWedding } from "@/components/protected-route";
 import type { TaskItem, WeddingContext, WeddingOverview } from "@/lib/types";
