@@ -27,6 +27,19 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-surface: var(--surface);
+
+  /* Ink palette – warm neutrals replacing zinc-* */
+  --color-ink-950: #3A241C;
+  --color-ink-900: #44302A;
+  --color-ink-700: #5C4236;
+  --color-ink-600: #6B5549;
+  --color-ink-500: #8A7568;
+  --color-ink-400: #A8978C;
+  --color-ink-300: #C9B9AE;
+  --color-ink-200: #E0D4CC;
+  --color-ink-100: #F0E8E2;
+  --color-ink-50: #F8F4F0;
+
   --font-serif: "DM Serif Display", serif;
   --font-mono: "JetBrains Mono", monospace;
   --font-sans: "DM Sans", sans-serif;

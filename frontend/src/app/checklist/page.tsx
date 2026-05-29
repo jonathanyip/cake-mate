@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton, ProgressBar } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
+import { RequireWedding } from "@/components/protected-route";
 import type { TaskCreateInput, TaskGroup, TaskPhase, TaskStatus } from "@/lib/types";
 import { formatDate, titleCase } from "@/lib/utils";
 
@@ -77,6 +78,7 @@ export default function ChecklistPage() {
   };
 
   return (
+    <RequireWedding>
     <div className="space-y-6">
       <PageHeader
         eyebrow="Checklist"
@@ -95,8 +97,8 @@ export default function ChecklistPage() {
           <Card>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-zinc-500">Overall progress</p>
-                <h2 className="mt-1 text-xl font-semibold text-zinc-950">{overall.completed} of {overall.total} tasks complete</h2>
+                <p className="text-sm font-medium text-ink-500">Overall progress</p>
+                <h2 className="mt-1 text-xl font-semibold text-ink-950">{overall.completed} of {overall.total} tasks complete</h2>
               </div>
               <span className="rounded-full bg-[#C56A3C]/10 px-3 py-1 text-sm font-semibold text-[#a55a30]">{overall.percent}% complete</span>
             </div>
@@ -115,8 +117,8 @@ export default function ChecklistPage() {
                   <Card key={phase}>
                     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                       <div>
-                        <p className="text-sm font-medium text-zinc-500">{titleCase(phase)}</p>
-                        <h3 className="mt-1 text-lg font-semibold text-zinc-950">{group.completed_tasks} of {group.total_tasks} tasks done</h3>
+                        <p className="text-sm font-medium text-ink-500">{titleCase(phase)}</p>
+                        <h3 className="mt-1 text-lg font-semibold text-ink-950">{group.completed_tasks} of {group.total_tasks} tasks done</h3>
                       </div>
                       <div className="w-full max-w-60">
                         <ProgressBar value={percent} />
@@ -124,12 +126,12 @@ export default function ChecklistPage() {
                     </div>
                     <div className="mt-4 space-y-3">
                       {group.tasks.map((task) => (
-                        <div key={task.id} className="flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 md:flex-row md:items-center md:justify-between">
+                        <div key={task.id} className="flex flex-col gap-3 rounded-2xl border border-ink-200 p-4 md:flex-row md:items-center md:justify-between">
                           <div>
-                            <p className="font-semibold text-zinc-950">{task.title}</p>
-                            <p className="mt-1 text-sm text-zinc-500">{task.category || "planning"} · Due {formatDate(task.due_date)}</p>
+                            <p className="font-semibold text-ink-950">{task.title}</p>
+                            <p className="mt-1 text-sm text-ink-500">{task.category || "planning"} · Due {formatDate(task.due_date)}</p>
                           </div>
-                          <select className="rounded-full border border-zinc-200 px-3 py-2 text-sm outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => void updateStatus(task.id, event.target.value as TaskStatus)} value={task.status}>
+                          <select className="rounded-full border border-ink-200 px-3 py-2 text-sm outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => void updateStatus(task.id, event.target.value as TaskStatus)} value={task.status}>
                             <option value="not_started">Not started</option>
                             <option value="in_progress">In progress</option>
                             <option value="done">Done</option>
@@ -144,16 +146,16 @@ export default function ChecklistPage() {
             </div>
 
             <Card>
-              <p className="text-sm font-medium text-zinc-500">Add task</p>
-              <h2 className="mt-1 text-xl font-semibold text-zinc-950">Custom planning item</h2>
+              <p className="text-sm font-medium text-ink-500">Add task</p>
+              <h2 className="mt-1 text-xl font-semibold text-ink-950">Custom planning item</h2>
               <form className="mt-4 space-y-4" onSubmit={addTask}>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Task title" required value={form.title} />
-                <select className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, phase: event.target.value as TaskPhase }))} value={form.phase}>
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Task title" required value={form.title} />
+                <select className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, phase: event.target.value as TaskPhase }))} value={form.phase}>
                   {phases.map((phase) => <option key={phase} value={phase}>{titleCase(phase)}</option>)}
                 </select>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date ?? ""} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category ?? ""} />
-                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Notes or owner" value={form.description ?? ""} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date ?? ""} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category ?? ""} />
+                <textarea className="min-h-24 w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Notes or owner" value={form.description ?? ""} />
                 <PrimaryButton className="w-full" disabled={saving} type="submit">{saving ? "Saving task..." : "Add task"}</PrimaryButton>
               </form>
             </Card>
@@ -161,5 +163,6 @@ export default function ChecklistPage() {
         </>
       )}
     </div>
+    </RequireWedding>
   );
 }

@@ -17,8 +17,8 @@ export function PageHeader({
     <div className="flex flex-col gap-4 rounded-3xl border border-[#F3E9D8] bg-white p-6 shadow-sm md:flex-row md:items-start md:justify-between">
       <div>
         {eyebrow ? <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#C56A3C]">{eyebrow}</p> : null}
-        <h1 className="mt-2 text-3xl font-semibold text-zinc-950">{title}</h1>
-        {description ? <p className="mt-2 max-w-2xl text-sm text-zinc-600">{description}</p> : null}
+        <h1 className="mt-2 text-3xl font-semibold text-ink-950">{title}</h1>
+        {description ? <p className="mt-2 max-w-2xl text-sm text-ink-600">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -26,15 +26,15 @@ export function PageHeader({
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={classNames("rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm", className)}>{children}</div>;
+  return <div className={classNames("rounded-3xl border border-ink-200 bg-white p-5 shadow-sm", className)}>{children}</div>;
 }
 
 export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <Card>
-      <p className="text-sm font-medium text-zinc-500">{label}</p>
-      <p className="mt-3 text-3xl font-semibold text-zinc-950">{value}</p>
-      {hint ? <p className="mt-2 text-sm text-zinc-500">{hint}</p> : null}
+      <p className="text-sm font-medium text-ink-500">{label}</p>
+      <p className="mt-3 text-3xl font-semibold text-ink-950">{value}</p>
+      {hint ? <p className="mt-2 text-sm text-ink-500">{hint}</p> : null}
     </Card>
   );
 }
@@ -49,9 +49,9 @@ export function ProgressBar({ value }: { value: number }) {
 
 export function Badge({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "success" | "warning" | "danger" }) {
   const tones = {
-    default: "bg-zinc-100 text-zinc-700",
-    success: "bg-emerald-100 text-emerald-700",
-    warning: "bg-amber-100 text-amber-700",
+    default: "bg-ink-100 text-ink-700",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/10 text-warning",
     danger: "bg-[#F3E9D8] text-[#a55a30]",
   } as const;
 
@@ -65,8 +65,8 @@ export function ErrorBanner({ message }: { message: string }) {
 export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
     <Card className="border-dashed text-center">
-      <h3 className="text-lg font-semibold text-zinc-950">{title}</h3>
-      <p className="mt-2 text-sm text-zinc-500">{description}</p>
+      <h3 className="text-lg font-semibold text-ink-950">{title}</h3>
+      <p className="mt-2 text-sm text-ink-500">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </Card>
   );
@@ -98,7 +98,7 @@ export function SecondaryButton({
   return (
     <button
       className={classNames(
-        "inline-flex items-center justify-center rounded-full border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:border-[#C56A3C]/30 hover:text-[#C56A3C] disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex items-center justify-center rounded-full border border-ink-300 bg-white px-4 py-2 text-sm font-semibold text-ink-700 transition hover:border-[#C56A3C]/30 hover:text-[#C56A3C] disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}
@@ -109,7 +109,7 @@ export function SecondaryButton({
 }
 
 export function LoadingCard({ label = "Loading CakeMate dashboard..." }: { label?: string }) {
-  return <Card className="animate-pulse text-sm text-zinc-500">{label}</Card>;
+  return <Card className="animate-pulse text-sm text-ink-500">{label}</Card>;
 }
 
 export function InlineLink({ href, children }: { href: string; children: ReactNode }) {
