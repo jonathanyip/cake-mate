@@ -59,13 +59,17 @@ app.include_router(tasks_router, prefix="/api")
 app.include_router(seating_router, prefix="/api")
 
 # MCP server mount
+import logging
+
+_logger = logging.getLogger(__name__)
+
 try:
     from app.mcp.server import mcp  # noqa: E402
 
     mcp_app = mcp.http_app()
     app.mount("/mcp", mcp_app)
 except Exception:
-    pass
+    _logger.exception("Failed to mount MCP server at /mcp — MCP tools will be unavailable")
 
 
 @app.get("/api/health")

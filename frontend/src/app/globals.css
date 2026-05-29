@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
   /* Terracotta Design System */
@@ -29,7 +29,7 @@
   --color-surface: var(--surface);
   --font-serif: "DM Serif Display", serif;
   --font-mono: "JetBrains Mono", monospace;
-  --font-sans: "DM Serif Display", serif;
+  --font-sans: "DM Sans", sans-serif;
 }
 
 * {
@@ -45,7 +45,7 @@ body {
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: "DM Serif Display", serif;
+  font-family: "DM Sans", sans-serif;
 }
 
 button,
