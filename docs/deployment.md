@@ -150,12 +150,12 @@ volumes:
 ### Docker Compose File Structure
 
 ```yaml
-# docker-compose.yml
+# deploy/docker-compose.yml
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-    env_file: .env
+    env_file: ../.env
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -170,10 +170,10 @@ services:
 
   api:
     build:
-      context: .
+      context: ..
       dockerfile: backend/Dockerfile
     restart: unless-stopped
-    env_file: .env
+    env_file: ../.env
     depends_on:
       db:
         condition: service_healthy
@@ -182,10 +182,10 @@ services:
 
   dashboard:
     build:
-      context: .
+      context: ..
       dockerfile: frontend/Dockerfile
     restart: unless-stopped
-    env_file: .env
+    env_file: ../.env
     depends_on:
       - api
     environment:
@@ -224,7 +224,7 @@ volumes:
 
 ## Environment Variables (.env)
 
-All secrets and configuration live in a single `.env` file at the project root. This file is **never committed** (listed in `.gitignore`).
+All secrets and configuration live in a single `.env` file at the project root. This file is **never committed** (listed in `.gitignore`). A template is provided at `deploy/.env.example`.
 
 ```env
 # === Domain ===
@@ -265,7 +265,7 @@ Local dev skips Nginx/Certbot entirely. Services run directly with hot reload.
 
 ```bash
 # 1. Start just the database
-docker compose -f docker-compose.dev.yml up -d
+docker compose -f deploy/docker-compose.dev.yml up -d
 
 # 2. Run backend with hot reload
 cd backend
@@ -278,10 +278,10 @@ npm install
 npm run dev   # Next.js on :3000
 ```
 
-### Option B: Full local via docker-compose.dev.yml
+### Option B: Full local via deploy/docker-compose.dev.yml
 
 ```yaml
-# docker-compose.dev.yml
+# deploy/docker-compose.dev.yml
 services:
   db:
     image: postgres:16-alpine
@@ -296,12 +296,12 @@ services:
 
   api:
     build:
-      context: .
+      context: ..
       dockerfile: backend/Dockerfile.dev
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app          # mount source for hot reload
+      - ../backend:/app          # mount source for hot reload
     environment:
       DATABASE_URL: postgresql+asyncpg://cakemate:devpassword@db:5432/cakemate_dev
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
@@ -314,12 +314,12 @@ services:
 
   dashboard:
     build:
-      context: .
+      context: ..
       dockerfile: frontend/Dockerfile.dev
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend:/app         # mount source for hot reload
+      - ../frontend:/app         # mount source for hot reload
       - /app/node_modules       # don't overwrite node_modules
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000
@@ -450,11 +450,12 @@ CakeMate/
 │       ├── app/             # Next.js App Router pages
 │       ├── components/      # React components
 │       └── lib/             # API client, auth, utilities
-├── nginx/
-│   └── nginx.conf           # Nginx reverse proxy config
-├── docker-compose.yml       # Production deployment
-├── docker-compose.dev.yml   # Local development
-├── .env.example             # Template for environment variables
+├── deploy/
+│   ├── docker-compose.yml   # Production deployment
+│   ├── docker-compose.dev.yml # Local development
+│   ├── .env.example         # Template for environment variables
+│   └── nginx/
+│       └── nginx.conf       # Nginx reverse proxy config
 ├── .env                     # Actual secrets (never committed)
 └── .gitignore
 ```
@@ -468,20 +469,20 @@ CakeMate/
 git clone <repo-url> && cd CakeMate
 
 # 2. Copy and populate env
-cp .env.example .env
+cp deploy/.env.example .env
 # Edit .env with your domain, secrets, Google OAuth credentials
 
 # 3. Get initial SSL certificate
-docker compose up -d nginx   # start with HTTP-only initially
-docker compose run --rm certbot certonly \
+docker compose -f deploy/docker-compose.yml up -d nginx   # start with HTTP-only initially
+docker compose -f deploy/docker-compose.yml run --rm certbot certonly \
   --webroot --webroot-path=/var/www/certbot \
   -d ${DOMAIN} --email ${CERTBOT_EMAIL} --agree-tos --no-eff-email
 
 # 4. Start all services
-docker compose up -d
+docker compose -f deploy/docker-compose.yml up -d
 
 # 5. Run database migrations
-docker compose exec api alembic upgrade head
+docker compose -f deploy/docker-compose.yml exec api alembic upgrade head
 ```
 
 ---
