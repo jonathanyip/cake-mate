@@ -2,7 +2,7 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-    env_file: .env
+    env_file: ../.env
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -17,10 +17,10 @@ services:
 
   api:
     build:
-      context: .
+      context: ..
       dockerfile: backend/Dockerfile
     restart: unless-stopped
-    env_file: .env
+    env_file: ../.env
     depends_on:
       db:
         condition: service_healthy
@@ -29,10 +29,10 @@ services:
 
   dashboard:
     build:
-      context: .
+      context: ..
       dockerfile: frontend/Dockerfile
     restart: unless-stopped
-    env_file: .env
+    env_file: ../.env
     depends_on:
       - api
     environment:
