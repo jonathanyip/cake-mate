@@ -223,19 +223,19 @@ export const api = {
     getSummary: (weddingId: number, summaryType: "rsvp" | "meals" | "dietary") =>
       request<GuestSummary | Record<string, unknown>>(
         getPaths(
-          `/api/weddings/${weddingId}/guests/summary${buildQuery({ summary_type: summaryType })}`,
-          `/api/wedding/${weddingId}/guests/summary${buildQuery({ summary_type: summaryType })}`,
+          `/api/weddings/${weddingId}/guests/summary/${summaryType}`,
+          `/api/wedding/${weddingId}/guests/summary/${summaryType}`,
         ),
       ),
     getMealOptions: (weddingId: number) =>
       request<Array<{ id: number; name: string }>>(
-        getPaths(`/api/weddings/${weddingId}/guests/meal-options`, `/api/wedding/${weddingId}/guests/meal-options`),
+        getPaths(`/api/weddings/${weddingId}/meal-options`, `/api/wedding/${weddingId}/meal-options`),
       ),
     getDietaryOptions: (weddingId: number) =>
       request<Array<{ id: number; name: string }>>(
         getPaths(
-          `/api/weddings/${weddingId}/guests/dietary-options`,
-          `/api/wedding/${weddingId}/guests/dietary-options`,
+          `/api/weddings/${weddingId}/dietary-options`,
+          `/api/wedding/${weddingId}/dietary-options`,
         ),
       ),
   },
@@ -247,13 +247,13 @@ export const api = {
     getExpenses: (weddingId: number, categoryId?: number) =>
       request<BudgetExpense[]>(
         getPaths(
-          `/api/weddings/${weddingId}/budget/expenses${buildQuery({ category_id: categoryId })}`,
-          `/api/wedding/${weddingId}/budget/expenses${buildQuery({ category_id: categoryId })}`,
+          `/api/weddings/${weddingId}/expenses${buildQuery({ category_id: categoryId })}`,
+          `/api/wedding/${weddingId}/expenses${buildQuery({ category_id: categoryId })}`,
         ),
       ),
     createExpense: (weddingId: number, payload: BudgetExpenseInput) =>
       request<BudgetExpense>(
-        getPaths(`/api/weddings/${weddingId}/budget/expenses`, `/api/wedding/${weddingId}/budget/expenses`),
+        getPaths(`/api/weddings/${weddingId}/expenses`, `/api/wedding/${weddingId}/expenses`),
         {
           method: "POST",
           body: JSON.stringify(payload),
@@ -262,8 +262,8 @@ export const api = {
     updateExpense: (weddingId: number, expenseId: number, payload: Partial<BudgetExpenseInput>) =>
       request<BudgetExpense>(
         getPaths(
-          `/api/weddings/${weddingId}/budget/expenses/${expenseId}`,
-          `/api/wedding/${weddingId}/budget/expenses/${expenseId}`,
+          `/api/weddings/${weddingId}/expenses/${expenseId}`,
+          `/api/wedding/${weddingId}/expenses/${expenseId}`,
         ),
         {
           method: "PATCH",
@@ -273,8 +273,8 @@ export const api = {
     removeExpense: (weddingId: number, expenseId: number) =>
       request<{ id: number; deleted?: boolean }>(
         getPaths(
-          `/api/weddings/${weddingId}/budget/expenses/${expenseId}`,
-          `/api/wedding/${weddingId}/budget/expenses/${expenseId}`,
+          `/api/weddings/${weddingId}/expenses/${expenseId}`,
+          `/api/wedding/${weddingId}/expenses/${expenseId}`,
         ),
         { method: "DELETE" },
       ),
@@ -285,8 +285,8 @@ export const api = {
     ) =>
       request<BudgetExpense>(
         getPaths(
-          `/api/weddings/${weddingId}/budget/expenses/${expenseId}/payments`,
-          `/api/wedding/${weddingId}/budget/expenses/${expenseId}/payments`,
+          `/api/weddings/${weddingId}/expenses/${expenseId}/payments`,
+          `/api/wedding/${weddingId}/expenses/${expenseId}/payments`,
         ),
         {
           method: "POST",
@@ -295,13 +295,16 @@ export const api = {
       ),
     getPaymentSchedule: (weddingId: number) =>
       request<BudgetExpense[]>(
-        getPaths(`/api/weddings/${weddingId}/budget/payments`, `/api/wedding/${weddingId}/budget/payments`),
+        getPaths(
+          `/api/weddings/${weddingId}/payment-schedule`,
+          `/api/wedding/${weddingId}/payment-schedule`,
+        ),
       ),
     getContributions: (weddingId: number) =>
       request<{ wedding_id: number; contributions: BudgetContribution[]; totals: Record<string, number> }>(
         getPaths(
-          `/api/weddings/${weddingId}/budget/contributions`,
-          `/api/wedding/${weddingId}/budget/contributions`,
+          `/api/weddings/${weddingId}/contributions`,
+          `/api/wedding/${weddingId}/contributions`,
         ),
       ),
   },
@@ -309,8 +312,8 @@ export const api = {
     getPipeline: (weddingId: number, category?: string) =>
       request<VendorPipeline>(
         getPaths(
-          `/api/weddings/${weddingId}/vendors/pipeline${buildQuery({ category })}`,
-          `/api/wedding/${weddingId}/vendors/pipeline${buildQuery({ category })}`,
+          `/api/weddings/${weddingId}/vendors${buildQuery({ category })}`,
+          `/api/wedding/${weddingId}/vendors${buildQuery({ category })}`,
         ),
       ),
     create: (weddingId: number, payload: VendorCreateInput) =>
@@ -437,27 +440,27 @@ export const api = {
     assignSeat: (weddingId: number, payload: { guest_id: number; table_id: number }) =>
       request<unknown>(
         getPaths(
-          `/api/weddings/${weddingId}/seating/assignments`,
-          `/api/wedding/${weddingId}/seating/assignments`,
+          `/api/weddings/${weddingId}/seating/assign`,
+          `/api/wedding/${weddingId}/seating/assign`,
         ),
         {
           method: "POST",
           body: JSON.stringify(payload),
         },
       ),
-    removeSeat: (weddingId: number, assignmentId: number) =>
+    removeSeat: (weddingId: number, guestId: number) =>
       request<unknown>(
         getPaths(
-          `/api/weddings/${weddingId}/seating/assignments/${assignmentId}`,
-          `/api/wedding/${weddingId}/seating/assignments/${assignmentId}`,
+          `/api/weddings/${weddingId}/seating/assign/${guestId}`,
+          `/api/wedding/${weddingId}/seating/assign/${guestId}`,
         ),
         { method: "DELETE" },
       ),
     getUnseatedGuests: (weddingId: number) =>
       request<UnseatedGuestsResponse>(
         getPaths(
-          `/api/weddings/${weddingId}/seating/unseated-guests`,
-          `/api/wedding/${weddingId}/seating/unseated-guests`,
+          `/api/weddings/${weddingId}/seating/unseated`,
+          `/api/wedding/${weddingId}/seating/unseated`,
         ),
       ),
   },

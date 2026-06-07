@@ -90,19 +90,19 @@ export default function SeatingPage() {
 
       {loading ? (
         <LoadingCard label="Loading seating chart..." />
-      ) : !chart ? (
-        <EmptyState title="No seating chart yet" description="Add a few tables to start planning your layout." />
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
-            <Card><p className="text-sm text-ink-500">Tables</p><p className="mt-2 text-3xl font-semibold">{chart.summary.tables_count ?? chart.tables.length}</p></Card>
-            <Card><p className="text-sm text-ink-500">Guests seated</p><p className="mt-2 text-3xl font-semibold">{chart.summary.total_seated ?? 0}</p></Card>
-            <Card><p className="text-sm text-ink-500">Guests still unseated</p><p className="mt-2 text-3xl font-semibold">{unseated?.summary.total_unseated_seats ?? 0}</p></Card>
-          </div>
+          {chart ? (
+            <div className="grid gap-4 md:grid-cols-3">
+              <Card><p className="text-sm text-ink-500">Tables</p><p className="mt-2 text-3xl font-semibold">{chart.summary.tables_count ?? chart.tables.length}</p></Card>
+              <Card><p className="text-sm text-ink-500">Guests seated</p><p className="mt-2 text-3xl font-semibold">{chart.summary.total_seated ?? 0}</p></Card>
+              <Card><p className="text-sm text-ink-500">Guests still unseated</p><p className="mt-2 text-3xl font-semibold">{unseated?.summary.total_unseated_seats ?? 0}</p></Card>
+            </div>
+          ) : null}
 
           <div className="grid gap-6 xl:grid-cols-[1.1fr,0.9fr]">
             <div className="space-y-4">
-              {chart.tables.length === 0 ? (
+              {!chart || chart.tables.length === 0 ? (
                 <EmptyState title="No tables added yet" description="Create a table to begin placing guests." />
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
@@ -172,7 +172,7 @@ export default function SeatingPage() {
                           </div>
                           <select className="rounded-2xl border border-ink-200 px-3 py-2 text-sm outline-none ring-[#C56A3C]/30 focus:ring" defaultValue="" onChange={(event) => void assignGuest(guest, Number(event.target.value))}>
                             <option value="">Seat at...</option>
-                            {chart.tables
+                            {(chart?.tables ?? [])
                               .filter((table) => table.remaining_seats >= guest.head_count)
                               .map((table) => (
                                 <option key={table.id} value={table.id}>{table.name}</option>

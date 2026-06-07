@@ -90,24 +90,27 @@ export default function ChecklistPage() {
 
       {loading ? (
         <LoadingCard label="Loading checklist phases..." />
-      ) : groups.length === 0 ? (
-        <EmptyState title="No checklist yet" description="Seed tasks from the backend or add your first custom planning task below." />
       ) : (
         <>
-          <Card>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium text-ink-500">Overall progress</p>
-                <h2 className="mt-1 text-xl font-semibold text-ink-950">{overall.completed} of {overall.total} tasks complete</h2>
+          {groups.length > 0 ? (
+            <Card>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-ink-500">Overall progress</p>
+                  <h2 className="mt-1 text-xl font-semibold text-ink-950">{overall.completed} of {overall.total} tasks complete</h2>
+                </div>
+                <span className="rounded-full bg-[#C56A3C]/10 px-3 py-1 text-sm font-semibold text-[#a55a30]">{overall.percent}% complete</span>
               </div>
-              <span className="rounded-full bg-[#C56A3C]/10 px-3 py-1 text-sm font-semibold text-[#a55a30]">{overall.percent}% complete</span>
-            </div>
-            <div className="mt-4"><ProgressBar value={overall.percent} /></div>
-          </Card>
+              <div className="mt-4"><ProgressBar value={overall.percent} /></div>
+            </Card>
+          ) : null}
 
           <div className="grid gap-6 lg:grid-cols-[1.2fr,0.8fr]">
             <div className="space-y-4">
-              {phases.map((phase) => {
+              {groups.length === 0 ? (
+                <EmptyState title="No checklist yet" description="Seed tasks from the backend or add your first custom planning task using the form." />
+              ) : (
+                phases.map((phase) => {
                 const group = groups.find((item) => item.phase === phase);
                 if (!group) {
                   return null;
@@ -142,7 +145,8 @@ export default function ChecklistPage() {
                     </div>
                   </Card>
                 );
-              })}
+                })
+              )}
             </div>
 
             <Card>
