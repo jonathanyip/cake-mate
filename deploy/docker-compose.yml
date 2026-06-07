@@ -17,8 +17,8 @@ services:
 
   api:
     build:
-      context: ..
-      dockerfile: backend/Dockerfile
+      context: ../backend
+      dockerfile: Dockerfile
     restart: unless-stopped
     env_file: ../.env
     depends_on:
@@ -29,8 +29,8 @@ services:
 
   dashboard:
     build:
-      context: ..
-      dockerfile: frontend/Dockerfile
+      context: ../frontend
+      dockerfile: Dockerfile
     restart: unless-stopped
     env_file: ../.env
     depends_on:

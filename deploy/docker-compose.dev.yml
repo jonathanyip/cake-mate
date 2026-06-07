@@ -17,14 +17,14 @@ services:
 
   api:
     build:
-      context: ..
-      dockerfile: backend/Dockerfile.dev
+      context: ../backend
+      dockerfile: Dockerfile.dev
     ports:
       - "8000:8000"
     volumes:
       - ../backend:/app
     environment:
-      DATABASE_URL: ******db:5432/cakemate_dev
+      DATABASE_URL: postgresql+asyncpg://cakemate:devpassword@db:5432/cakemate_dev
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       SECRET_KEY: dev-secret-not-for-production
@@ -35,8 +35,8 @@ services:
 
   dashboard:
     build:
-      context: ..
-      dockerfile: frontend/Dockerfile.dev
+      context: ../frontend
+      dockerfile: Dockerfile.dev
     ports:
       - "3000:3000"
     volumes:

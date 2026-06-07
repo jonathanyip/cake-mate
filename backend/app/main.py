@@ -11,11 +11,15 @@ from app.config import get_settings
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan - run Alembic migrations on startup."""
+    import asyncio
+
     from alembic import command
     from alembic.config import Config
 
     alembic_cfg = Config("alembic.ini")
-    command.upgrade(alembic_cfg, "head")
+    # Run the synchronous Alembic command in a worker thread so its internal
+    # asyncio.run() isn't called from within the running event loop.
+    await asyncio.to_thread(command.upgrade, alembic_cfg, "head")
     yield
 
 
