@@ -6,15 +6,16 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.database import get_engine, Base
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application lifespan - create tables on startup."""
-    engine = get_engine()
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    """Application lifespan - run Alembic migrations on startup."""
+    from alembic import command
+    from alembic.config import Config
+
+    alembic_cfg = Config("alembic.ini")
+    command.upgrade(alembic_cfg, "head")
     yield
 
 
@@ -59,13 +60,17 @@ app.include_router(tasks_router, prefix="/api")
 app.include_router(seating_router, prefix="/api")
 
 # MCP server mount
+import logging
+
+_logger = logging.getLogger(__name__)
+
 try:
     from app.mcp.server import mcp  # noqa: E402
 
     mcp_app = mcp.http_app()
     app.mount("/mcp", mcp_app)
 except Exception:
-    pass
+    _logger.exception("Failed to mount MCP server at /mcp — MCP tools will be unavailable")
 
 
 @app.get("/api/health")

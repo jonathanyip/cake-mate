@@ -1,6 +1,7 @@
 """FastMCP server and tool handlers for CakeMate."""
 
-from collections import defaultdict
+import time
+from collections import OrderedDict
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
@@ -24,7 +25,42 @@ mcp = FastMCP(
     ),
 )
 
-ACTIVE_WEDDINGS: dict[int, int] = {}
+
+class _ActiveWeddingCache:
+    """Bounded TTL cache for active wedding selections.
+
+    Prevents unbounded memory growth and stale context leakage by
+    evicting entries after ``ttl`` seconds and capping at ``max_size``.
+    """
+
+    def __init__(self, *, max_size: int = 1000, ttl: int = 3600) -> None:
+        self._data: OrderedDict[int, tuple[int, float]] = OrderedDict()
+        self._max_size = max_size
+        self._ttl = ttl
+
+    def get(self, user_id: int) -> int | None:
+        entry = self._data.get(user_id)
+        if entry is None:
+            return None
+        wedding_id, ts = entry
+        if time.monotonic() - ts > self._ttl:
+            self._data.pop(user_id, None)
+            return None
+        # Move to end (most-recently used)
+        self._data.move_to_end(user_id)
+        return wedding_id
+
+    def set(self, user_id: int, wedding_id: int) -> None:
+        self._data[user_id] = (wedding_id, time.monotonic())
+        self._data.move_to_end(user_id)
+        while len(self._data) > self._max_size:
+            self._data.popitem(last=False)
+
+    def pop(self, user_id: int) -> None:
+        self._data.pop(user_id, None)
+
+
+ACTIVE_WEDDINGS = _ActiveWeddingCache()
 DEFAULT_PAYMENT_WINDOW_DAYS = 14
 DEFAULT_STALE_VENDOR_DAYS = 21
 
@@ -80,14 +116,14 @@ async def _resolve_active_wedding_id(db: AsyncSession, user_id: int) -> int:
             await wedding_service.check_membership(db, selected_wedding_id, user_id)
             return selected_wedding_id
         except ServiceError:
-            ACTIVE_WEDDINGS.pop(user_id, None)
+            ACTIVE_WEDDINGS.pop(user_id)
 
     weddings = await wedding_service.list_weddings(db, user_id)
     if not weddings:
         raise ServiceError("No weddings found for this user. Create a wedding first.", 404)
     if len(weddings) == 1:
         wedding_id = int(weddings[0]["id"])
-        ACTIVE_WEDDINGS[user_id] = wedding_id
+        ACTIVE_WEDDINGS.set(user_id, wedding_id)
         return wedding_id
     raise ServiceError(
         "No active wedding selected. Call set_active_wedding before using this tool.",
@@ -347,7 +383,7 @@ async def set_active_wedding(user_id: int, wedding_id: int) -> dict[str, Any]:
 
     async def operation(db: AsyncSession) -> dict[str, Any]:
         wedding = await wedding_service.get_wedding(db, wedding_id, user_id)
-        ACTIVE_WEDDINGS[user_id] = wedding_id
+        ACTIVE_WEDDINGS.set(user_id, wedding_id)
         return {"active_wedding_id": wedding_id, "wedding": wedding}
 
     return await _run_with_session(operation)
@@ -374,7 +410,7 @@ async def create_wedding(
             total_budget,
             **(fields or {}),
         )
-        ACTIVE_WEDDINGS[user_id] = wedding["id"]
+        ACTIVE_WEDDINGS.set(user_id, wedding["id"])
         return {"active_wedding_id": wedding["id"], "wedding": wedding}
 
     return await _run_with_session(operation)

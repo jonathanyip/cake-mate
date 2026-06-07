@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
+import { RequireWedding } from "@/components/protected-route";
 import type { PipelineStatus, Vendor, VendorCreateInput, VendorPipeline } from "@/lib/types";
 import { formatCurrency, titleCase } from "@/lib/utils";
 
@@ -112,6 +113,7 @@ export default function VendorsPage() {
   };
 
   return (
+    <RequireWedding>
     <div className="space-y-6">
       <PageHeader
         eyebrow="Vendor Management"
@@ -133,12 +135,12 @@ export default function VendorsPage() {
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-zinc-500">Pipeline summary</p>
-                <h2 className="mt-1 text-xl font-semibold text-zinc-950">{vendorCount} active vendors</h2>
+                <p className="text-sm font-medium text-ink-500">Pipeline summary</p>
+                <h2 className="mt-1 text-xl font-semibold text-ink-950">{vendorCount} active vendors</h2>
               </div>
-              <div className="flex flex-wrap gap-2 text-sm text-zinc-600">
+              <div className="flex flex-wrap gap-2 text-sm text-ink-600">
                 {columns.map((status) => (
-                  <span key={status} className="rounded-full bg-zinc-100 px-3 py-1 font-medium">
+                  <span key={status} className="rounded-full bg-ink-100 px-3 py-1 font-medium">
                     {titleCase(status)}: {pipeline[status]?.length ?? 0}
                   </span>
                 ))}
@@ -149,21 +151,21 @@ export default function VendorsPage() {
           <div className="grid gap-6 xl:grid-cols-[1.25fr,0.75fr]">
             <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
               {columns.map((status) => (
-                <Card key={status} className="bg-zinc-50/80">
+                <Card key={status} className="bg-ink-50/80">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-lg font-semibold text-zinc-950">{titleCase(status)}</h3>
-                    <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-zinc-600">{pipeline[status]?.length ?? 0}</span>
+                    <h3 className="text-lg font-semibold text-ink-950">{titleCase(status)}</h3>
+                    <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-600">{pipeline[status]?.length ?? 0}</span>
                   </div>
                   <div className="mt-4 space-y-3">
                     {(pipeline[status] ?? []).length === 0 ? (
-                      <p className="rounded-2xl border border-dashed border-zinc-200 bg-white p-4 text-sm text-zinc-500">No vendors here yet.</p>
+                      <p className="rounded-2xl border border-dashed border-ink-200 bg-white p-4 text-sm text-ink-500">No vendors here yet.</p>
                     ) : (
                       (pipeline[status] ?? []).map((vendor) => (
-                        <div key={vendor.id} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-                          <p className="font-semibold text-zinc-950">{vendor.name}</p>
-                          <p className="mt-1 text-sm text-zinc-500">{vendor.category}</p>
-                          <p className="mt-3 text-sm font-medium text-zinc-700">{formatCurrency(vendor.actual_cost ?? vendor.estimated_cost ?? 0, activeWedding?.currency)}</p>
-                          <p className="mt-1 text-xs text-zinc-500">{vendor.contact_name || vendor.contact_email || "No contact details yet"}</p>
+                        <div key={vendor.id} className="rounded-2xl border border-ink-200 bg-white p-4 shadow-sm">
+                          <p className="font-semibold text-ink-950">{vendor.name}</p>
+                          <p className="mt-1 text-sm text-ink-500">{vendor.category}</p>
+                          <p className="mt-3 text-sm font-medium text-ink-700">{formatCurrency(vendor.actual_cost ?? vendor.estimated_cost ?? 0, activeWedding?.currency)}</p>
+                          <p className="mt-1 text-xs text-ink-500">{vendor.contact_name || vendor.contact_email || "No contact details yet"}</p>
                           {nextStatus[vendor.pipeline_status] ? (
                             <PrimaryButton className="mt-4 w-full" onClick={() => void advanceVendor(vendor)} type="button">
                               Move to {titleCase(nextStatus[vendor.pipeline_status] ?? "")}
@@ -178,15 +180,15 @@ export default function VendorsPage() {
             </div>
 
             <Card>
-              <p className="text-sm font-medium text-zinc-500">Add vendor</p>
-              <h2 className="mt-1 text-xl font-semibold text-zinc-950">Start researching</h2>
+              <p className="text-sm font-medium text-ink-500">Add vendor</p>
+              <h2 className="mt-1 text-xl font-semibold text-ink-950">Start researching</h2>
               <form className="mt-4 space-y-4" onSubmit={addVendor}>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="Vendor name" required value={form.name} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: Number(event.target.value) || null }))} placeholder="Estimated cost" type="number" value={form.estimated_cost ?? ""} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_name: event.target.value }))} placeholder="Contact name" value={form.contact_name ?? ""} />
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_email: event.target.value }))} placeholder="Contact email" value={form.contact_email ?? ""} />
-                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, pros, quote highlights..." value={form.notes ?? ""} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} placeholder="Vendor name" required value={form.name} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" value={form.category} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: Number(event.target.value) || null }))} placeholder="Estimated cost" type="number" value={form.estimated_cost ?? ""} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_name: event.target.value }))} placeholder="Contact name" value={form.contact_name ?? ""} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, contact_email: event.target.value }))} placeholder="Contact email" value={form.contact_email ?? ""} />
+                <textarea className="min-h-24 w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, pros, quote highlights..." value={form.notes ?? ""} />
                 <PrimaryButton className="w-full" disabled={saving} type="submit">{saving ? "Saving vendor..." : "Add vendor"}</PrimaryButton>
               </form>
             </Card>
@@ -196,5 +198,6 @@ export default function VendorsPage() {
         </>
       )}
     </div>
+    </RequireWedding>
   );
 }

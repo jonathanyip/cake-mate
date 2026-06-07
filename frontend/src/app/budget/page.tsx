@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
 import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
+import { RequireWedding } from "@/components/protected-route";
 import type { BudgetExpense, BudgetOverview } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
@@ -77,6 +78,7 @@ export default function BudgetPage() {
   };
 
   return (
+    <RequireWedding>
     <div className="space-y-6">
       <PageHeader
         eyebrow="Budget Tracker"
@@ -97,18 +99,18 @@ export default function BudgetPage() {
       ) : (
         <>
           <div className="grid gap-4 md:grid-cols-3">
-            <Card><p className="text-sm text-zinc-500">Total budget</p><p className="mt-2 text-3xl font-semibold">{formatCurrency(overview.total_budget, activeWedding?.currency)}</p></Card>
-            <Card><p className="text-sm text-zinc-500">Spent</p><p className="mt-2 text-3xl font-semibold">{formatCurrency(overview.totals.actual_total, activeWedding?.currency)}</p></Card>
-            <Card><p className="text-sm text-zinc-500">Remaining</p><p className="mt-2 text-3xl font-semibold">{formatCurrency(overview.totals.budget_remaining, activeWedding?.currency)}</p></Card>
+            <Card><p className="text-sm text-ink-500">Total budget</p><p className="mt-2 text-3xl font-semibold">{formatCurrency(overview.total_budget, activeWedding?.currency)}</p></Card>
+            <Card><p className="text-sm text-ink-500">Spent</p><p className="mt-2 text-3xl font-semibold">{formatCurrency(overview.totals.actual_total, activeWedding?.currency)}</p></Card>
+            <Card><p className="text-sm text-ink-500">Remaining</p><p className="mt-2 text-3xl font-semibold">{formatCurrency(overview.totals.budget_remaining, activeWedding?.currency)}</p></Card>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[1.2fr,0.8fr]">
             <Card>
-              <p className="text-sm font-medium text-zinc-500">Category breakdown</p>
-              <h2 className="mt-1 text-xl font-semibold text-zinc-950">Planned vs actual</h2>
+              <p className="text-sm font-medium text-ink-500">Category breakdown</p>
+              <h2 className="mt-1 text-xl font-semibold text-ink-950">Planned vs actual</h2>
               <div className="mt-4 overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="text-zinc-500">
+                  <thead className="text-ink-500">
                     <tr>
                       <th className="px-3 py-3 font-medium">Category</th>
                       <th className="px-3 py-3 font-medium">Planned</th>
@@ -118,11 +120,11 @@ export default function BudgetPage() {
                   </thead>
                   <tbody>
                     {overview.categories.map((category) => (
-                      <tr key={category.id} className="border-t border-zinc-100">
-                        <td className="px-3 py-3 font-medium text-zinc-950">{category.name}</td>
-                        <td className="px-3 py-3 text-zinc-600">{formatCurrency(category.planned_amount, activeWedding?.currency)}</td>
-                        <td className="px-3 py-3 text-zinc-600">{formatCurrency(category.actual_total, activeWedding?.currency)}</td>
-                        <td className={`px-3 py-3 ${category.is_over_budget ? "text-[#C56A3C]" : "text-emerald-600"}`}>{formatCurrency(category.balance, activeWedding?.currency)}</td>
+                      <tr key={category.id} className="border-t border-ink-100">
+                        <td className="px-3 py-3 font-medium text-ink-950">{category.name}</td>
+                        <td className="px-3 py-3 text-ink-600">{formatCurrency(category.planned_amount, activeWedding?.currency)}</td>
+                        <td className="px-3 py-3 text-ink-600">{formatCurrency(category.actual_total, activeWedding?.currency)}</td>
+                        <td className={`px-3 py-3 ${category.is_over_budget ? "text-[#C56A3C]" : "text-success"}`}>{formatCurrency(category.balance, activeWedding?.currency)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -131,36 +133,36 @@ export default function BudgetPage() {
             </Card>
 
             <Card>
-              <p className="text-sm font-medium text-zinc-500">Add expense</p>
-              <h2 className="mt-1 text-xl font-semibold text-zinc-950">Quick capture</h2>
+              <p className="text-sm font-medium text-ink-500">Add expense</p>
+              <h2 className="mt-1 text-xl font-semibold text-ink-950">Quick capture</h2>
               <form className="mt-4 space-y-4" onSubmit={addExpense}>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, item_name: event.target.value }))} placeholder="Expense name" required value={form.item_name} />
-                <select className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category_id: event.target.value }))} required value={form.category_id}>
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, item_name: event.target.value }))} placeholder="Expense name" required value={form.item_name} />
+                <select className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, category_id: event.target.value }))} required value={form.category_id}>
                   <option value="">Select a category</option>
                   {overview.categories.map((category) => (
                     <option key={category.id} value={category.id}>{category.name}</option>
                   ))}
                 </select>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: event.target.value }))} placeholder="Estimated cost" type="number" value={form.estimated_cost} />
-                  <input className="rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, actual_cost: event.target.value }))} placeholder="Actual cost" type="number" value={form.actual_cost} />
+                  <input className="rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, estimated_cost: event.target.value }))} placeholder="Estimated cost" type="number" value={form.estimated_cost} />
+                  <input className="rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" min="0" onChange={(event) => setForm((current) => ({ ...current, actual_cost: event.target.value }))} placeholder="Actual cost" type="number" value={form.actual_cost} />
                 </div>
-                <input className="w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date} />
-                <textarea className="min-h-24 w-full rounded-2xl border border-zinc-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, deposit details, payment plan..." value={form.notes} />
+                <input className="w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, due_date: event.target.value }))} type="date" value={form.due_date} />
+                <textarea className="min-h-24 w-full rounded-2xl border border-ink-200 px-3 py-2 outline-none ring-[#C56A3C]/30 focus:ring" onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Notes, deposit details, payment plan..." value={form.notes} />
                 <PrimaryButton className="w-full" disabled={saving} type="submit">{saving ? "Saving expense..." : "Add expense"}</PrimaryButton>
               </form>
             </Card>
           </div>
 
           <Card>
-            <p className="text-sm font-medium text-zinc-500">Expense log</p>
-            <h2 className="mt-1 text-xl font-semibold text-zinc-950">Line items</h2>
+            <p className="text-sm font-medium text-ink-500">Expense log</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink-950">Line items</h2>
             {expenses.length === 0 ? (
-              <p className="mt-4 text-sm text-zinc-500">No expenses recorded yet.</p>
+              <p className="mt-4 text-sm text-ink-500">No expenses recorded yet.</p>
             ) : (
               <div className="mt-4 overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="text-zinc-500">
+                  <thead className="text-ink-500">
                     <tr>
                       <th className="px-3 py-3 font-medium">Item</th>
                       <th className="px-3 py-3 font-medium">Category</th>
@@ -171,12 +173,12 @@ export default function BudgetPage() {
                   </thead>
                   <tbody>
                     {expenses.map((expense) => (
-                      <tr key={expense.id} className="border-t border-zinc-100">
-                        <td className="px-3 py-3 font-medium text-zinc-950">{expense.item_name}</td>
-                        <td className="px-3 py-3 text-zinc-600">{expense.category_name}</td>
-                        <td className="px-3 py-3 text-zinc-600">{formatCurrency(expense.actual_cost ?? expense.estimated_cost, activeWedding?.currency)}</td>
-                        <td className="px-3 py-3 text-zinc-600">{formatDate(expense.due_date)}</td>
-                        <td className="px-3 py-3 text-zinc-600">{expense.payment_status ?? "planned"}</td>
+                      <tr key={expense.id} className="border-t border-ink-100">
+                        <td className="px-3 py-3 font-medium text-ink-950">{expense.item_name}</td>
+                        <td className="px-3 py-3 text-ink-600">{expense.category_name}</td>
+                        <td className="px-3 py-3 text-ink-600">{formatCurrency(expense.actual_cost ?? expense.estimated_cost, activeWedding?.currency)}</td>
+                        <td className="px-3 py-3 text-ink-600">{formatDate(expense.due_date)}</td>
+                        <td className="px-3 py-3 text-ink-600">{expense.payment_status ?? "planned"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -187,5 +189,6 @@ export default function BudgetPage() {
         </>
       )}
     </div>
+    </RequireWedding>
   );
 }

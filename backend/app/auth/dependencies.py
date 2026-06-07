@@ -11,12 +11,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
-from app.models.models import User
+from app.models.models import User, WeddingMember, WeddingRole
 
 security = HTTPBearer(auto_error=False)
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
+
+# Role hierarchy: owner > partner > planner > viewer
+WRITE_ROLES = {WeddingRole.owner, WeddingRole.partner, WeddingRole.planner}
+ADMIN_ROLES = {WeddingRole.owner, WeddingRole.partner}
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
@@ -97,3 +101,61 @@ async def get_current_user(
         )
 
     return user
+
+
+async def _get_membership(
+    db: AsyncSession, wedding_id: int, user_id: int,
+) -> WeddingMember:
+    """Fetch and return the user's membership for a wedding, or raise 403."""
+    result = await db.execute(
+        select(WeddingMember).where(
+            WeddingMember.wedding_id == wedding_id,
+            WeddingMember.user_id == user_id,
+        )
+    )
+    membership = result.scalar_one_or_none()
+    if membership is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not a member of this wedding",
+        )
+    return membership
+
+
+async def require_member(
+    wedding_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> WeddingMember:
+    """Dependency that ensures the user is a member of the wedding (any role)."""
+    return await _get_membership(db, wedding_id, current_user.id)
+
+
+async def require_writer(
+    wedding_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> WeddingMember:
+    """Dependency that ensures the user can write (owner, partner, or planner)."""
+    membership = await _get_membership(db, wedding_id, current_user.id)
+    if membership.role not in WRITE_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Viewers cannot modify wedding data",
+        )
+    return membership
+
+
+async def require_admin(
+    wedding_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> WeddingMember:
+    """Dependency that ensures the user is an owner or partner."""
+    membership = await _get_membership(db, wedding_id, current_user.id)
+    if membership.role not in ADMIN_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only owners and partners can perform this action",
+        )
+    return membership

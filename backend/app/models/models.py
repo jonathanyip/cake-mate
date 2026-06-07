@@ -7,6 +7,7 @@ from typing import Optional
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Enum,
@@ -218,6 +219,7 @@ class Guest(Base):
     )
 
     __table_args__ = (
+        CheckConstraint("head_count > 0", name="ck_guest_head_count_positive"),
         Index("ix_guest_wedding_rsvp", "wedding_id", "rsvp_status"),
         Index("ix_guest_wedding_side", "wedding_id", "side"),
     )
@@ -235,6 +237,10 @@ class MealOption(Base):
     # Relationships
     wedding: Mapped["Wedding"] = orm_relationship(back_populates="meal_options")
 
+    __table_args__ = (
+        UniqueConstraint("wedding_id", "name", name="uq_meal_option_name"),
+    )
+
 
 class DietaryOption(Base):
     __tablename__ = "dietary_options"
@@ -245,6 +251,10 @@ class DietaryOption(Base):
 
     # Relationships
     wedding: Mapped["Wedding"] = orm_relationship(back_populates="dietary_options")
+
+    __table_args__ = (
+        UniqueConstraint("wedding_id", "name", name="uq_dietary_option_name"),
+    )
 
 
 class GuestDietaryRestriction(Base):
@@ -275,6 +285,10 @@ class BudgetCategory(Base):
     wedding: Mapped["Wedding"] = orm_relationship(back_populates="budget_categories")
     expenses: Mapped[list["Expense"]] = orm_relationship(back_populates="category")
 
+    __table_args__ = (
+        UniqueConstraint("wedding_id", "name", name="uq_budget_category_name"),
+    )
+
 
 class Expense(Base):
     __tablename__ = "expenses"
@@ -302,6 +316,14 @@ class Expense(Base):
     )
 
     __table_args__ = (
+        CheckConstraint(
+            "estimated_cost IS NULL OR estimated_cost >= 0",
+            name="ck_expense_estimated_cost_nonneg",
+        ),
+        CheckConstraint(
+            "actual_cost IS NULL OR actual_cost >= 0",
+            name="ck_expense_actual_cost_nonneg",
+        ),
         Index("ix_expense_wedding_category", "wedding_id", "category_id"),
         Index("ix_expense_wedding_due_date", "wedding_id", "due_date"),
     )
@@ -320,6 +342,10 @@ class Payment(Base):
 
     # Relationships
     expense: Mapped["Expense"] = orm_relationship(back_populates="payments")
+
+    __table_args__ = (
+        CheckConstraint("amount > 0", name="ck_payment_amount_positive"),
+    )
 
 
 class Contribution(Base):
@@ -472,6 +498,11 @@ class SeatingTable(Base):
     wedding: Mapped["Wedding"] = orm_relationship(back_populates="seating_tables")
     seat_assignments: Mapped[list["SeatAssignment"]] = orm_relationship(
         back_populates="table", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        UniqueConstraint("wedding_id", "name", name="uq_seating_table_name"),
+        CheckConstraint("capacity > 0", name="ck_seating_table_capacity_positive"),
     )
 
 
