@@ -115,6 +115,24 @@ async def test_budget_overview_api(async_client_noauth):
     assert data["categories"] == []
 
 
+async def test_add_default_budget_categories_api(async_client_noauth):
+    await _login(async_client_noauth)
+    wedding = await _create_wedding(async_client_noauth)
+
+    response = await async_client_noauth.post(
+        f"/api/weddings/{wedding['id']}/budget/default-categories",
+    )
+
+    assert response.status_code == 201
+    categories = response.json()
+    assert len(categories) == 10
+    assert categories[0]["name"] == "Venue & Rentals"
+
+    # Endpoint is idempotent and surfaces categories in the budget overview.
+    overview = await async_client_noauth.get(f"/api/weddings/{wedding['id']}/budget")
+    assert len(overview.json()["categories"]) == 10
+
+
 async def test_add_vendor_api(async_client_noauth):
     await _login(async_client_noauth)
     wedding = await _create_wedding(async_client_noauth)

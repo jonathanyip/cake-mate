@@ -17,6 +17,7 @@ export default function BudgetPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [form, setForm] = useState({
     item_name: "",
     category_id: "",
@@ -77,6 +78,21 @@ export default function BudgetPage() {
     }
   };
 
+  const seedCategories = async () => {
+    if (!activeWeddingId) {
+      return;
+    }
+    setSeeding(true);
+    try {
+      await api.budget.addDefaultCategories(activeWeddingId);
+      await loadBudget();
+    } catch (error) {
+      setError(error instanceof ApiError ? error.message : "Unable to add starter categories.");
+    } finally {
+      setSeeding(false);
+    }
+  };
+
   return (
     <RequireWedding>
     <div className="space-y-6">
@@ -108,28 +124,37 @@ export default function BudgetPage() {
             <Card>
               <p className="text-sm font-medium text-ink-500">Category breakdown</p>
               <h2 className="mt-1 text-xl font-semibold text-ink-950">Planned vs actual</h2>
-              <div className="mt-4 overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="text-ink-500">
-                    <tr>
-                      <th className="px-3 py-3 font-medium">Category</th>
-                      <th className="px-3 py-3 font-medium">Planned</th>
-                      <th className="px-3 py-3 font-medium">Actual</th>
-                      <th className="px-3 py-3 font-medium">Remaining</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {overview.categories.map((category) => (
-                      <tr key={category.id} className="border-t border-ink-100">
-                        <td className="px-3 py-3 font-medium text-ink-950">{category.name}</td>
-                        <td className="px-3 py-3 text-ink-600">{formatCurrency(category.planned_amount, activeWedding?.currency)}</td>
-                        <td className="px-3 py-3 text-ink-600">{formatCurrency(category.actual_total, activeWedding?.currency)}</td>
-                        <td className={`px-3 py-3 ${category.is_over_budget ? "text-[#C56A3C]" : "text-success"}`}>{formatCurrency(category.balance, activeWedding?.currency)}</td>
+              {overview.categories.length === 0 ? (
+                <div className="mt-4 rounded-2xl border border-dashed border-ink-200 p-6 text-center">
+                  <p className="text-sm text-ink-500">No budget categories yet. Add the standard starter categories to begin tracking expenses.</p>
+                  <PrimaryButton className="mt-4" disabled={seeding} onClick={() => void seedCategories()} type="button">
+                    {seeding ? "Adding categories..." : "Add starter categories"}
+                  </PrimaryButton>
+                </div>
+              ) : (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="min-w-full text-left text-sm">
+                    <thead className="text-ink-500">
+                      <tr>
+                        <th className="px-3 py-3 font-medium">Category</th>
+                        <th className="px-3 py-3 font-medium">Planned</th>
+                        <th className="px-3 py-3 font-medium">Actual</th>
+                        <th className="px-3 py-3 font-medium">Remaining</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {overview.categories.map((category) => (
+                        <tr key={category.id} className="border-t border-ink-100">
+                          <td className="px-3 py-3 font-medium text-ink-950">{category.name}</td>
+                          <td className="px-3 py-3 text-ink-600">{formatCurrency(category.planned_amount, activeWedding?.currency)}</td>
+                          <td className="px-3 py-3 text-ink-600">{formatCurrency(category.actual_total, activeWedding?.currency)}</td>
+                          <td className={`px-3 py-3 ${category.is_over_budget ? "text-[#C56A3C]" : "text-success"}`}>{formatCurrency(category.balance, activeWedding?.currency)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </Card>
 
             <Card>

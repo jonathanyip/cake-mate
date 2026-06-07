@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWedding } from "@/components/wedding-provider";
-import { Card, EmptyState, ErrorBanner, LoadingCard, PageHeader, PrimaryButton, ProgressBar } from "@/components/ui";
+import { Card, ErrorBanner, LoadingCard, PageHeader, PrimaryButton, ProgressBar } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { RequireWedding } from "@/components/protected-route";
 import type { TaskCreateInput, TaskGroup, TaskPhase, TaskStatus } from "@/lib/types";
@@ -13,10 +13,11 @@ import { formatDate, titleCase } from "@/lib/utils";
 const phases: TaskPhase[] = ["12mo", "10-11mo", "8-9mo", "6-7mo", "4-5mo", "2-3mo", "1mo", "wedding-day"];
 
 export default function ChecklistPage() {
-  const { activeWeddingId } = useWedding();
+  const { activeWeddingId, activeWedding } = useWedding();
   const [groups, setGroups] = useState<TaskGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<TaskCreateInput>({ title: "", phase: "12mo", due_date: "", category: "planning", description: "" });
 
@@ -77,6 +78,21 @@ export default function ChecklistPage() {
     }
   };
 
+  const seedChecklist = async () => {
+    if (!activeWeddingId) {
+      return;
+    }
+    setSeeding(true);
+    try {
+      await api.tasks.applyTemplate(activeWeddingId, activeWedding?.date ?? null);
+      await loadChecklist();
+    } catch (error) {
+      setError(error instanceof ApiError ? error.message : "Unable to load standard checklist.");
+    } finally {
+      setSeeding(false);
+    }
+  };
+
   return (
     <RequireWedding>
     <div className="space-y-6">
@@ -108,7 +124,14 @@ export default function ChecklistPage() {
           <div className="grid gap-6 lg:grid-cols-[1.2fr,0.8fr]">
             <div className="space-y-4">
               {groups.length === 0 ? (
-                <EmptyState title="No checklist yet" description="Seed tasks from the backend or add your first custom planning task using the form." />
+                <Card>
+                  <p className="text-sm font-medium text-ink-500">No checklist yet</p>
+                  <h3 className="mt-1 text-lg font-semibold text-ink-950">Start your planning timeline</h3>
+                  <p className="mt-2 text-sm text-ink-500">Load the standard phase-based checklist to populate every planning milestone, or add your own custom task using the form.</p>
+                  <PrimaryButton className="mt-4" disabled={seeding} onClick={() => void seedChecklist()} type="button">
+                    {seeding ? "Loading checklist..." : "Load standard checklist"}
+                  </PrimaryButton>
+                </Card>
               ) : (
                 phases.map((phase) => {
                 const group = groups.find((item) => item.phase === phase);

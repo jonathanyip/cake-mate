@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.schemas import (
+    BudgetCategoryResponse,
     BudgetOverviewResponse,
     ContributionCreateRequest,
     ContributionResponse,
@@ -45,6 +46,24 @@ async def get_budget_overview(
             wedding_id=wedding_id,
             user_id=current_user.id,
         )
+    except ServiceError as exc:
+        _raise_service_error(exc)
+
+
+@router.post(
+    "/budget/default-categories",
+    response_model=list[BudgetCategoryResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_default_categories(
+    wedding_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> list[BudgetCategoryResponse]:
+    """Seed the standard starter budget categories for a wedding (idempotent)."""
+    try:
+        await budget_service.check_write_permission(db, wedding_id, current_user.id)
+        return await budget_service.create_default_categories(db=db, wedding_id=wedding_id)
     except ServiceError as exc:
         _raise_service_error(exc)
 

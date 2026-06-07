@@ -244,6 +244,14 @@ export const api = {
       request<BudgetOverview>(
         getPaths(`/api/weddings/${weddingId}/budget`, `/api/wedding/${weddingId}/budget`),
       ),
+    addDefaultCategories: (weddingId: number) =>
+      request<Array<{ id: number; name: string; planned_amount: number | null; display_order: number }>>(
+        getPaths(
+          `/api/weddings/${weddingId}/budget/default-categories`,
+          `/api/wedding/${weddingId}/budget/default-categories`,
+        ),
+        { method: "POST" },
+      ),
     getExpenses: (weddingId: number, categoryId?: number) =>
       request<BudgetExpense[]>(
         getPaths(
@@ -366,6 +374,17 @@ export const api = {
         method: "POST",
         body: JSON.stringify(payload),
       }),
+    applyTemplate: (weddingId: number, weddingDate?: string | null) =>
+      request<{ created_count: number; tasks: TaskItem[] }>(
+        getPaths(
+          `/api/weddings/${weddingId}/tasks/template`,
+          `/api/wedding/${weddingId}/tasks/template`,
+        ),
+        {
+          method: "POST",
+          body: JSON.stringify({ wedding_date: weddingDate ?? null }),
+        },
+      ),
     update: (weddingId: number, taskId: number, payload: Partial<TaskCreateInput>) =>
       request<TaskItem>(
         getPaths(`/api/weddings/${weddingId}/tasks/${taskId}`, `/api/wedding/${weddingId}/tasks/${taskId}`),
